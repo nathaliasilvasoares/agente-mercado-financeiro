@@ -20,11 +20,24 @@
     </nav>
   </header>
 
-  <section class="hero">
-    <h1>Todo ouro começa com <span>conhecimento</span></h1>
-    <p>Pergunte sobre qualquer ação da bolsa brasileira. A IA busca os dados reais,
-       compara com o CDI e a inflação e explica tudo em linguagem simples.</p>
-    <a href="ia.html" class="botao">Começar agora</a>
+    <div class="faixa">
+    <div id="faixa-conteudo" class="faixa-conteudo"></div>
+  </div>
+
+     <section class="hero">
+    <div class="hero-texto">
+      <h1>Todo ouro começa com <span>conhecimento</span></h1>
+      <p>O mercado financeiro explicado de um jeito simples, com dados reais e a ajuda da IA.</p>
+      <a href="ia.html" class="botao">Começar agora</a>
+    </div>
+    <div id="indicadores" class="indicadores"></div>
+  </section>
+
+    <section class="resumo">
+    <div class="resumo-caixa">
+      <span class="resumo-rotulo">Resumo do dia · escrito pela IA</span>
+      <p id="resumo-texto" class="resumo-texto">Preparando o resumo de hoje...</p>
+    </div>
   </section>
 
   <section class="destaques">
@@ -32,6 +45,16 @@
     <p class="subtitulo">Variação de hoje em relação ao último fechamento.</p>
     <div id="cards" class="cards">
       <p class="carregando">Carregando cotações...</p>
+    </div>
+  </section>
+
+  <section class="noticias-inicio">
+    <div class="secao-topo">
+      <h2>Últimas do mercado</h2>
+      <a href="noticias.html" class="ver-todas">Ver todas</a>
+    </div>
+    <div id="lista-noticias" class="lista-noticias">
+      <p class="carregando">Carregando notícias...</p>
     </div>
   </section>
 
@@ -46,6 +69,23 @@
 
     function formatar(numero) {
       return numero.toFixed(2).replace(".", ",");
+    }
+
+    function montarFaixa(acoes) {
+      let itens = "";
+      acoes.filter((acao) => !acao.erro).forEach((acao) => {
+        const subiu = acao.variacao_dia_pct >= 0;
+        itens += `
+          <span class="faixa-item">
+            <strong>${acao.ticker}</strong>
+            R$ ${formatar(acao.preco_atual)}
+            <em class="${subiu ? "alta" : "baixa"}">
+              ${subiu ? "▲" : "▼"} ${formatar(Math.abs(acao.variacao_dia_pct))}%
+            </em>
+          </span>`;
+      });
+      const bloco = itens.repeat(2);
+      document.getElementById("faixa-conteudo").innerHTML = bloco + bloco;
     }
 
     async function carregarDestaques() {
@@ -80,12 +120,126 @@
 
           container.appendChild(card);
         });
+                montarFaixa(acoes);
       } catch (erro) {
         container.innerHTML = '<p class="carregando">Não consegui carregar as cotações. A API está rodando?</p>';
       }
     }
 
     carregarDestaques();
+    
+    function formatarData(texto) {
+      const data = new Date(texto);
+      return data.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }) +
+        " · " + data.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function criarNoticia(noticia) {
+      const link = document.createElement("a");
+      link.className = "noticia";
+      link.href = noticia.link;
+      link.target = "_blank";
+      link.rel = "noopener";
+
+      const fonte = document.createElement("span");
+      fonte.className = "noticia-fonte";
+      fonte.textContent = noticia.fonte;
+
+      const titulo = document.createElement("h3");
+      titulo.textContent = noticia.titulo;
+
+      const data = document.createElement("span");
+      data.className = "noticia-data";
+      data.textContent = formatarData(noticia.data);
+
+      link.append(fonte, titulo, data);
+      return link;
+    }
+
+    async function carregarNoticias(quantidade) {
+      const lista = document.getElementById("lista-noticias");
+      try {
+        const resposta = await fetch(`${API}/noticias?quantidade=${quantidade}`);
+        const noticias = await resposta.json();
+        lista.innerHTML = "";
+        noticias.forEach((noticia) => lista.appendChild(criarNoticia(noticia)));
+      } catch (erro) {
+        lista.innerHTML = '<p class="carregando">Não consegui carregar as notícias.</p>';
+      }
+    }
+
+    carregarNoticias(4);
+
+        async function carregarIndicadores() {
+      const caixa = document.getElementById("indicadores");
+      try {
+        const resposta = await fetch(API + "/indicadores");
+        const d = await resposta.json();
+        const itens = [];
+
+        if (!d.ibovespa.erro) itens.push({
+          nome: "Ibovespa",
+          valor: Math.round(d.ibovespa.valor).toLocaleString("pt-BR") + " pts",
+          variacao: d.ibovespa.variacao_dia_pct,
+          explicacao: "O termômetro da bolsa brasileira",
+        });
+        if (!d.dolar.erro) itens.push({
+          nome: "Dólar",
+          valor: "R$ " + formatar(d.dolar.valor),
+          variacao: d.dolar.variacao_dia_pct,
+          explicacao: "Quanto custa 1 dólar hoje",
+        });
+        itens.push({
+          nome: "CDI",
+          valor: formatar(d.cdi.cdi_mes_pct) + "%",
+          detalhe: "no último mês",
+          explicacao: "Referência de rendimento dos investimentos",
+        });
+        itens.push({
+          nome: "Inflação",
+          valor: formatar(d.inflacao.ipca_pct) + "%",
+          detalhe: "em " + d.inflacao.mes_referencia,
+          explicacao: "Quanto os preços subiram no mês",
+        });
+
+        caixa.innerHTML = itens.map((item) => {
+          let selo;
+          if (item.variacao !== undefined) {
+            const subiu = item.variacao >= 0;
+            selo = `<span class="ind-variacao ${subiu ? "alta" : "baixa"}">
+                      ${subiu ? "▲" : "▼"} ${formatar(Math.abs(item.variacao))}% hoje
+                    </span>`;
+          } else {
+            selo = `<span class="ind-detalhe">${item.detalhe}</span>`;
+          }
+          return `
+            <div class="indicador">
+              <span class="ind-nome">${item.nome}</span>
+              <span class="ind-valor">${item.valor}</span>
+              ${selo}
+              <span class="ind-explicacao">${item.explicacao}</span>
+            </div>`;
+        }).join("");
+      } catch (erro) {
+        caixa.innerHTML = "";
+      }
+    }
+
+    carregarIndicadores();
+    
+    
+    async function carregarResumo() {
+      const texto = document.getElementById("resumo-texto");
+      try {
+        const resposta = await fetch(API + "/resumo");
+        const dados = await resposta.json();
+        texto.textContent = dados.resumo;
+      } catch (erro) {
+        texto.textContent = "Não consegui preparar o resumo agora.";
+      }
+    }
+
+    carregarResumo();
   </script>
 
 </body>

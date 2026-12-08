@@ -113,6 +113,30 @@ def perguntar(pergunta):
 
     return "Desculpe, não consegui responder dessa vez."
 
+def gerar_resumo_do_dia(indicadores, acoes, noticias):
+    dados = json.dumps(
+        {"indicadores": indicadores, "acoes": acoes, "manchetes": noticias},
+        ensure_ascii=False,
+    )
+
+    resposta = cliente.chat.completions.create(
+        model=MODELO,
+        messages=[
+            {
+                "role": "system",
+                "content": (
+                    "Você escreve o 'Resumo do dia' do mercado financeiro brasileiro para iniciantes. "
+                    "Escreva de 3 a 4 frases curtas, em português simples, como se explicasse para um amigo. "
+                    "Use só os dados recebidos, nunca invente números. "
+                    "Não use emojis, títulos, listas nem negrito. "
+                    "Nunca recomende comprar, vender ou manter investimentos."
+                ),
+            },
+            {"role": "user", "content": f"Dados de hoje:\n{dados}"},
+        ],
+    )
+    return resposta.choices[0].message.content
+
 
 if __name__ == "__main__":
     print("Agente de Mercado 📈 (digite 'sair' para encerrar)\n")

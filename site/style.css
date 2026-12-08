@@ -1,12 +1,14 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap');
 /* ===== CORES DO SITE (troque aqui para mudar tudo) ===== */
 :root {
-  --fundo: #0B0B0B;
-  --fundo-card: #141414;
-  --borda: #262626;
-  --verde: #00E676;
+  --fundo: #0B1324;
+  --fundo-card: #121C31;
+  --borda: #1F2A42;
   --dourado: #D4AF37;
-  --texto: #EDEDED;
-  --texto-suave: #9A9A9A;
+  --verde: #34D399;
+  --vermelho: #F87171;
+  --texto: #EEF1F6;
+  --texto-suave: #94A0B8;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -225,3 +227,229 @@ section h2::after {
 .card-nome { color: var(--texto-suave); font-size: 0.9rem; margin-top: 6px; }
 .card-preco { font-size: 1.6rem; font-weight: 800; margin-top: 10px; }
 .carregando { color: var(--texto-suave); }
+
+/* ===== NOTÍCIAS ===== */
+.noticias-inicio { padding: 40px 8% 20px; max-width: 1100px; margin: 0 auto; }
+.secao-topo { display: flex; justify-content: space-between; align-items: baseline; }
+.ver-todas { color: var(--dourado); text-decoration: none; font-weight: 600; }
+.ver-todas:hover { color: var(--verde); }
+.lista-noticias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+.noticia {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--fundo-card);
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  padding: 20px;
+  text-decoration: none;
+  color: var(--texto);
+  transition: border-color 0.2s, transform 0.2s;
+}
+.noticia:hover { border-color: var(--verde); transform: translateY(-4px); }
+.noticia h3 { font-size: 1rem; line-height: 1.4; flex: 1; }
+.noticia-fonte {
+  color: var(--dourado);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.noticia-data { color: var(--texto-suave); font-size: 0.8rem; }
+/* ===== AJUSTE DE LARGURA ===== */
+.destaques,
+.noticias-inicio,
+.sobre {
+  max-width: 1400px;
+  padding-left: 5%;
+  padding-right: 5%;
+}
+
+/* 6 ações lado a lado em tela grande */
+.cards { grid-template-columns: repeat(6, 1fr); }
+
+/* 4 notícias lado a lado em tela grande */
+.lista-noticias { grid-template-columns: repeat(4, 1fr); }
+
+/* Tela média (notebook pequeno, tablet) */
+@media (max-width: 1100px) {
+  .cards { grid-template-columns: repeat(3, 1fr); }
+  .lista-noticias { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Celular */
+@media (max-width: 600px) {
+  .cards, .lista-noticias { grid-template-columns: 1fr; }
+}
+
+/* ===== FAIXA DE COTAÇÕES ===== */
+.faixa {
+  overflow: hidden;
+  background: var(--fundo-card);
+  border-bottom: 1px solid var(--borda);
+}
+.faixa-conteudo {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: rolar 40s linear infinite;
+}
+.faixa:hover .faixa-conteudo { animation-play-state: paused; }
+.faixa-item {
+  padding: 10px 28px;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+  border-right: 1px solid var(--borda);
+}
+.faixa-item strong { color: var(--texto); margin-right: 6px; }
+.faixa-item em { font-style: normal; font-weight: 700; margin-left: 6px; }
+.faixa-item .alta { color: var(--verde); }
+.faixa-item .baixa { color: #FF5252; }
+
+@keyframes rolar {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ===== INDICADORES DO TOPO ===== */
+.hero { padding-top: 48px; padding-bottom: 48px; }
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-top: 40px;
+  width: 100%;
+  max-width: 950px;
+}
+.indicador {
+  background: rgba(20, 20, 20, 0.8);
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+.ind-nome {
+  color: var(--dourado);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.ind-valor { font-size: 1.4rem; font-weight: 800; }
+.ind-variacao { font-size: 0.85rem; font-weight: 700; }
+.ind-variacao.alta { color: var(--verde); }
+.ind-variacao.baixa { color: #FF5252; }
+.ind-detalhe { font-size: 0.85rem; color: var(--texto-suave); }
+.ind-explicacao {
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--borda);
+}
+@media (max-width: 800px) {
+  .indicadores { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ===== NOVA PALETA: DOURADO PRINCIPAL ===== */
+.menu { background: rgba(11, 19, 36, 0.85); }
+.hero { background: radial-gradient(circle at 15% 0%, rgba(212, 175, 55, 0.10), transparent 55%); }
+.hero h1 span { color: var(--dourado); }
+
+/* Botões dourados */
+.botao,
+#formulario button,
+.menu nav a.botao-ia,
+.mensagem.usuario {
+  background: var(--dourado);
+  color: var(--fundo);
+}
+.botao:hover,
+#formulario button:hover,
+.menu nav a.botao-ia:hover {
+  box-shadow: 0 8px 24px rgba(212, 175, 55, 0.30);
+}
+
+/* Detalhes em dourado */
+.menu nav a:hover,
+.ver-todas:hover { color: var(--dourado); }
+#formulario input:focus { border-color: var(--dourado); }
+.noticia:hover { border-color: var(--dourado); }
+.mensagem.agente { background: #16213A; }
+.mensagem.agente strong,
+.mensagem.agente a { color: var(--dourado); }
+.indicador { background: rgba(18, 28, 49, 0.8); }
+
+/* Verde só pra "subiu" e vermelho só pra "caiu" */
+.card-variacao.alta { background: rgba(52, 211, 153, 0.12); }
+.card-variacao.baixa { color: var(--vermelho); background: rgba(248, 113, 113, 0.12); }
+.faixa-item .baixa,
+.ind-variacao.baixa { color: var(--vermelho); }
+
+/* ===== TOPO EM DOIS LADOS ===== */
+.hero {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  gap: 60px;
+  min-height: auto;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 64px 5%;
+}
+.hero-texto { flex: 1; max-width: 580px; }
+.hero h1 { max-width: none; font-size: clamp(2rem, 3.5vw, 3rem); }
+.hero-texto p { margin: 20px 0 32px; }
+
+.indicadores {
+  flex: 1;
+  grid-template-columns: repeat(2, 1fr);
+  margin-top: 0;
+  max-width: 560px;
+}
+
+@media (max-width: 900px) {
+  .hero { flex-direction: column; text-align: center; }
+  .hero-texto { max-width: none; }
+  .hero-texto p { margin-left: auto; margin-right: auto; }
+}
+/* ===== FONTE ELEGANTE NOS TÍTULOS ===== */
+h1, h2, .logo {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+.hero h1 { line-height: 1.1; }
+.hero h1 span { font-style: italic; }
+
+.hero { background: none; }
+
+/* ===== RESUMO DO DIA ===== */
+.resumo { max-width: 1400px; margin: 0 auto; padding: 0 5% 20px; }
+.resumo-caixa {
+  background: var(--fundo-card);
+  border: 1px solid var(--borda);
+  border-left: 3px solid var(--dourado);
+  border-radius: 0 16px 16px 0;
+  padding: 28px 32px;
+}
+.resumo-rotulo {
+  color: var(--dourado);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.resumo-texto {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.3rem;
+  line-height: 1.6;
+  margin-top: 10px;
+}

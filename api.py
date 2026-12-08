@@ -1,8 +1,18 @@
+import time
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from agente import perguntar
-from mercado import buscar_variacao_dia
+from agente import perguntar, gerar_resumo_do_dia
+from mercado import buscar_variacao_dia, buscar_noticias_mercado, buscar_indicadores
+
+app = FastAPI(title="Aurum API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 ACOES_DESTAQUE = {
     "PETR4": "Petrobras",
@@ -12,34 +22,75 @@ ACOES_DESTAQUE = {
     "BBAS3": "Banco do Brasil",
     "MGLU3": "Magazine Luiza",
 }
-app = FastAPI(title="Agente de Mercado")
-
-# Permite que o site (frontend) converse com a API
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 
-class Pergunta(BaseModel):
-    texto: str
+# ===== CACHE =====
+cache = {}
 
 
-@app.get("/")
-def inicio():
-    return {"status": "Agente de Mercado funcionando 📈"}
+def com_cache(chave, segundos, funcao):
+    agora = time.time()
+    guardado = cache.get(chave)
+    if guardado and agora - guardado["hora"] < segundos:
+        return guardado["dados"]
+
+    dados = funcao()
+    # Só guarda se veio tudo certo (se teve erro, tenta de novo na próxima)
+    if "erro" not in str(dados):
+        cache[chave] = {"dados": dados, "hora": agora}
+    return dados
 
 
-@app.post("/perguntar")
-def fazer_pergunta(pergunta: Pergunta):
-    return {"resposta": perguntar(pergunta.texto)}
-@app.get("/destaques")
-def destaques():
+def calcular_destaques():
     resultado = []
     for ticker, nome in ACOES_DESTAQUE.items():
         dados = buscar_variacao_dia(ticker)
         dados["nome"] = nome
         resultado.append(dados)
     return resultado
+
+
+def calcular_noticias():
+    return buscar_noticias_mercado(quantidade=10)
+
+
+def calcular_resumo():
+    indicadores = com_cache("indicadores", 300, buscar_indicadores)
+    acoes = com_cache("destaques", 300, calcular_destaques)
+    manchetes = [n["titulo"] for n in com_cache("noticias", 600, calcular_noticias)[:5]]
+    return gerar_resumo_do_dia(indicadores, acoes, manchetes)
+
+
+# ===== ROTAS =====
+class Pergunta(BaseModel):
+    texto: str
+
+
+@app.get("/")
+def inicio():
+    return {"status": "Aurum API funcionando"}
+
+
+@app.post("/perguntar")
+def fazer_pergunta(pergunta: Pergunta):
+    return {"resposta": perguntar(pergunta.texto)}
+
+
+@app.get("/destaques")
+def destaques():
+    return com_cache("destaques", 300, calcular_destaques)
+
+
+@app.get("/indicadores")
+def indicadores():
+    return com_cache("indicadores", 300, buscar_indicadores)
+
+
+@app.get("/noticias")
+def noticias(quantidade: int = 10):
+    return com_cache("noticias", 600, calcular_noticias)[:quantidade]
+
+
+@app.get("/resumo")
+def resumo():
+    return {"resumo": com_cache("resumo", 1800, calcular_resumo)}

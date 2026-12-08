@@ -78,6 +78,44 @@ def buscar_variacao_dia(ticker):
         "preco_atual": round(atual, 2),
         "variacao_dia_pct": round(variacao, 2),
     }
+
+def buscar_noticias_mercado(tema="mercado financeiro bolsa", quantidade=10):
+    busca = quote(tema)
+    url = f"https://news.google.com/rss/search?q={busca}&hl=pt-BR&gl=BR&ceid=BR:pt-419"
+    raiz = ET.fromstring(requests.get(url, timeout=10).content)
+
+    noticias = []
+    for item in raiz.findall(".//item")[:quantidade]:
+        titulo_completo = item.find("title").text
+        fonte = item.find("source")
+        noticias.append({
+            "titulo": titulo_completo.rsplit(" - ", 1)[0],
+            "fonte": fonte.text if fonte is not None else "",
+            "link": item.find("link").text,
+            "data": item.find("pubDate").text,
+        })
+    return noticias
+
+def buscar_variacao_simbolo(simbolo):
+    historico = yf.Ticker(simbolo).history(period="5d")
+    if len(historico) < 2:
+        return {"erro": "Sem dados no momento"}
+
+    anterior = float(historico["Close"].iloc[-2])
+    atual = float(historico["Close"].iloc[-1])
+    return {
+        "valor": round(atual, 2),
+        "variacao_dia_pct": round((atual - anterior) / anterior * 100, 2),
+    }
+
+
+def buscar_indicadores():
+    return {
+        "ibovespa": buscar_variacao_simbolo("^BVSP"),
+        "dolar": buscar_variacao_simbolo("BRL=X"),
+        "cdi": buscar_cdi(),
+        "inflacao": buscar_inflacao(),
+    }
 if __name__ == "__main__":
     print(buscar_preco_acao("VALE3"))
     print(buscar_cdi())
