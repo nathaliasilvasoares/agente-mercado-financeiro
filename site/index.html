@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurum · Todo ouro começa com conhecimento</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="menu">
+    <a href="index.html" class="logo"><span>Au</span>rum</a>
+    <nav>
+      <a href="index.html" class="ativo">Início</a>
+      <a href="acoes.html">Ações</a>
+      <a href="noticias.html">Notícias</a>
+      <a href="aprenda.html">Aprenda</a>
+      <a href="ia.html" class="botao-ia">Use a IA</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Todo ouro começa com <span>conhecimento</span></h1>
+    <p>Pergunte sobre qualquer ação da bolsa brasileira. A IA busca os dados reais,
+       compara com o CDI e a inflação e explica tudo em linguagem simples.</p>
+    <a href="ia.html" class="botao">Começar agora</a>
+  </section>
+
+  <section class="destaques">
+    <h2>Ações em destaque</h2>
+    <p class="subtitulo">Variação de hoje em relação ao último fechamento.</p>
+    <div id="cards" class="cards">
+      <p class="carregando">Carregando cotações...</p>
+    </div>
+  </section>
+
+  <section class="sobre">
+    <h2>Sobre o projeto</h2>
+    <p>Um agente de IA que busca dados da bolsa, do Banco Central e de notícias para explicar
+       o mercado financeiro. Projeto informativo: não faz recomendação de investimento.</p>
+  </section>
+
+  <script>
+    const API = "http://127.0.0.1:8000";
+
+    function formatar(numero) {
+      return numero.toFixed(2).replace(".", ",");
+    }
+
+    async function carregarDestaques() {
+      const container = document.getElementById("cards");
+
+      try {
+        const resposta = await fetch(API + "/destaques");
+        const acoes = await resposta.json();
+        container.innerHTML = "";
+
+        acoes.forEach((acao) => {
+          const card = document.createElement("div");
+          card.className = "card";
+
+          if (acao.erro) {
+            card.innerHTML = `
+              <span class="card-ticker">${acao.ticker}</span>
+              <p class="card-nome">${acao.nome}</p>
+              <p class="carregando">${acao.erro}</p>`;
+          } else {
+            const subiu = acao.variacao_dia_pct >= 0;
+            card.innerHTML = `
+              <div class="card-topo">
+                <span class="card-ticker">${acao.ticker}</span>
+                <span class="card-variacao ${subiu ? "alta" : "baixa"}">
+                  ${subiu ? "▲" : "▼"} ${formatar(Math.abs(acao.variacao_dia_pct))}%
+                </span>
+              </div>
+              <p class="card-nome">${acao.nome}</p>
+              <p class="card-preco">R$ ${formatar(acao.preco_atual)}</p>`;
+          }
+
+          container.appendChild(card);
+        });
+      } catch (erro) {
+        container.innerHTML = '<p class="carregando">Não consegui carregar as cotações. A API está rodando?</p>';
+      }
+    }
+
+    carregarDestaques();
+  </script>
+
+</body>
+</html>

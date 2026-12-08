@@ -1,0 +1,227 @@
+/* ===== CORES DO SITE (troque aqui para mudar tudo) ===== */
+:root {
+  --fundo: #0B0B0B;
+  --fundo-card: #141414;
+  --borda: #262626;
+  --verde: #00E676;
+  --dourado: #D4AF37;
+  --texto: #EDEDED;
+  --texto-suave: #9A9A9A;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+  line-height: 1.6;
+}
+
+/* ===== MENU EM CIMA ===== */
+.menu {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 8%;
+  background: rgba(11, 11, 11, 0.85);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--borda);
+}
+.logo { font-weight: 800; font-size: 1.3rem; }
+.logo span { color: var(--dourado); }
+.menu nav a {
+  color: var(--texto-suave);
+  text-decoration: none;
+  margin-left: 28px;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+.menu nav a:hover { color: var(--verde); }
+
+/* ===== TELA INICIAL ===== */
+.hero {
+  min-height: 45vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 0 8%;
+  background: radial-gradient(circle at top, rgba(0, 230, 118, 0.12), transparent 60%);
+}
+.hero h1 {
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.15;
+  max-width: 800px;
+}
+.hero h1 span { color: var(--verde); }
+.hero p {
+  color: var(--texto-suave);
+  max-width: 600px;
+  margin: 20px 0 36px;
+  font-size: 1.1rem;
+}
+.botao {
+  background: var(--verde);
+  color: var(--fundo);
+  padding: 14px 32px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 800;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.botao:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 230, 118, 0.35);
+}
+
+/* ===== TÍTULOS DAS SEÇÕES ===== */
+section h2 { font-size: 2rem; margin-bottom: 24px; }
+section h2::after {
+  content: "";
+  display: block;
+  width: 60px;
+  height: 3px;
+  background: var(--dourado);
+  margin-top: 10px;
+}
+
+/* ===== CHAT ===== */
+.chat { padding: 80px 8%; max-width: 900px; margin: 0 auto; }
+.mensagens {
+  background: var(--fundo-card);
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  padding: 20px;
+  height: 480px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mensagem { padding: 14px 18px; border-radius: 14px; max-width: 85%; }
+.mensagem.usuario {
+  align-self: flex-end;
+  background: var(--verde);
+  color: var(--fundo);
+  font-weight: 600;
+}
+.mensagem.agente {
+  align-self: flex-start;
+  background: #1C1C1C;
+  border-left: 3px solid var(--dourado);
+}
+
+/* Formatação da resposta da IA */
+.mensagem.agente table { border-collapse: collapse; margin: 10px 0; width: 100%; }
+.mensagem.agente th, .mensagem.agente td {
+  border: 1px solid var(--borda);
+  padding: 6px 10px;
+  text-align: left;
+}
+.mensagem.agente th { color: var(--dourado); }
+.mensagem.agente strong { color: var(--verde); }
+.mensagem.agente h3 { color: var(--dourado); margin: 12px 0 6px; font-size: 1.05rem; }
+.mensagem.agente ul, .mensagem.agente ol { padding-left: 20px; }
+.mensagem.agente a { color: var(--verde); }
+
+/* Campo de pergunta */
+#formulario { display: flex; gap: 10px; margin-top: 16px; }
+#formulario input {
+  flex: 1;
+  padding: 14px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--borda);
+  background: var(--fundo-card);
+  color: var(--texto);
+  font-size: 1rem;
+  font-family: inherit;
+  outline: none;
+}
+#formulario input:focus { border-color: var(--verde); }
+#formulario button {
+  padding: 0 28px;
+  border: none;
+  border-radius: 999px;
+  background: var(--verde);
+  color: var(--fundo);
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+}
+#formulario button:hover { box-shadow: 0 6px 18px rgba(0, 230, 118, 0.35); }
+
+/* ===== SOBRE ===== */
+.sobre {
+  padding: 80px 8% 120px;
+  max-width: 900px;
+  margin: 0 auto;
+  color: var(--texto-suave);
+}
+.sobre h2 { color: var(--texto); }
+
+/* ===== CELULAR ===== */
+@media (max-width: 600px) {
+  .menu nav a { margin-left: 14px; font-size: 0.9rem; }
+  .mensagem { max-width: 100%; }
+}
+/* ===== MENU: LINKS E BOTÃO DA IA ===== */
+.logo { color: var(--texto); text-decoration: none; }
+.menu nav { display: flex; align-items: center; }
+.menu nav a.ativo { color: var(--dourado); }
+.menu nav a.botao-ia {
+  background: var(--verde);
+  color: var(--fundo);
+  padding: 8px 20px;
+  border-radius: 999px;
+}
+.menu nav a.botao-ia:hover {
+  color: var(--fundo);
+  box-shadow: 0 6px 18px rgba(0, 230, 118, 0.35);
+}
+
+/* ===== PÁGINA DA IA ===== */
+.subtitulo { color: var(--texto-suave); margin: -8px 0 20px; }
+.sugestoes { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.sugestao {
+  background: transparent;
+  border: 1px solid var(--dourado);
+  color: var(--dourado);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.sugestao:hover { background: var(--dourado); color: var(--fundo); }
+
+/* ===== CARDS DAS AÇÕES ===== */
+.destaques { padding: 40px 8% 20px; max-width: 1100px; margin: 0 auto; }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: var(--fundo-card);
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  padding: 20px;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.card:hover { transform: translateY(-4px); border-color: var(--dourado); }
+.card-topo { display: flex; justify-content: space-between; align-items: center; }
+.card-ticker { font-weight: 800; letter-spacing: 0.5px; }
+.card-variacao { font-weight: 700; font-size: 0.85rem; padding: 4px 10px; border-radius: 999px; }
+.card-variacao.alta { color: var(--verde); background: rgba(0, 230, 118, 0.12); }
+.card-variacao.baixa { color: #FF5252; background: rgba(255, 82, 82, 0.12); }
+.card-nome { color: var(--texto-suave); font-size: 0.9rem; margin-top: 6px; }
+.card-preco { font-size: 1.6rem; font-weight: 800; margin-top: 10px; }
+.carregando { color: var(--texto-suave); }

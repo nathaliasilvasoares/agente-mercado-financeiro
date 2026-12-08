@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Use a IA · Aurum</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+
+  <header class="menu">
+    <a href="index.html" class="logo"><span>Au</span>rum</a>
+    <nav>
+      <a href="index.html">Início</a>
+      <a href="acoes.html">Ações</a>
+      <a href="noticias.html">Notícias</a>
+      <a href="aprenda.html">Aprenda</a>
+      <a href="ia.html" class="botao-ia">Use a IA</a>
+    </nav>
+  </header>
+
+  <section class="chat">
+    <h2>Pergunte à IA</h2>
+    <p class="subtitulo">Tire suas dúvidas sobre ações, investimentos e o mercado.
+       A IA busca dados reais e explica de forma simples.</p>
+
+    <div class="sugestoes">
+      <button class="sugestao">O que é CDI?</button>
+      <button class="sugestao">Como a Petrobras foi esse mês?</button>
+      <button class="sugestao">Compare Itaú e Bradesco</button>
+    </div>
+
+    <div id="mensagens" class="mensagens"></div>
+    <form id="formulario">
+      <input id="pergunta" type="text" placeholder="Digite sua pergunta..." autocomplete="off">
+      <button type="submit">Enviar</button>
+    </form>
+  </section>
+
+  <script>
+    const API = "http://127.0.0.1:8000";
+    const formulario = document.getElementById("formulario");
+    const campo = document.getElementById("pergunta");
+    const mensagens = document.getElementById("mensagens");
+
+    function adicionarMensagem(texto, quem) {
+      const div = document.createElement("div");
+      div.className = "mensagem " + quem;
+      if (quem === "agente") {
+        div.innerHTML = marked.parse(texto);
+      } else {
+        div.textContent = texto;
+      }
+      mensagens.appendChild(div);
+      mensagens.scrollTop = mensagens.scrollHeight;
+      return div;
+    }
+
+    async function enviarPergunta(pergunta) {
+      adicionarMensagem(pergunta, "usuario");
+      const carregando = adicionarMensagem("Buscando dados...", "agente");
+
+      try {
+        const resposta = await fetch(API + "/perguntar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ texto: pergunta }),
+        });
+        const dados = await resposta.json();
+        carregando.innerHTML = marked.parse(dados.resposta);
+      } catch (erro) {
+        carregando.textContent = "Não consegui falar com a IA. A API está rodando?";
+      }
+    }
+
+    formulario.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      const pergunta = campo.value.trim();
+      if (!pergunta) return;
+      campo.value = "";
+      enviarPergunta(pergunta);
+    });
+
+    document.querySelectorAll(".sugestao").forEach((botao) => {
+      botao.addEventListener("click", () => enviarPergunta(botao.textContent));
+    });
+  </script>
+
+</body>
+</html>

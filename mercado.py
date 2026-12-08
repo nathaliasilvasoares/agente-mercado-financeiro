@@ -62,7 +62,22 @@ def buscar_noticias(ticker, quantidade=5):
         })
     return noticias
 
+def buscar_variacao_dia(ticker):
+    ticker = ticker.strip().upper().replace(".SA", "")
+    historico = yf.Ticker(ticker + ".SA").history(period="5d")
 
+    if len(historico) < 2:
+        return {"ticker": ticker, "erro": "Sem dados no momento"}
+
+    anterior = float(historico["Close"].iloc[-2])
+    atual = float(historico["Close"].iloc[-1])
+    variacao = (atual - anterior) / anterior * 100
+
+    return {
+        "ticker": ticker,
+        "preco_atual": round(atual, 2),
+        "variacao_dia_pct": round(variacao, 2),
+    }
 if __name__ == "__main__":
     print(buscar_preco_acao("VALE3"))
     print(buscar_cdi())
