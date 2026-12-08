@@ -114,9 +114,10 @@ def perguntar(pergunta):
     return "Desculpe, não consegui responder dessa vez."
 
 
-print("Agente de Mercado 📈 (digite 'sair' para encerrar)\n")
-while True:
-    pergunta = input("Você: ")
-    if pergunta.lower() == "sair":
-        break
-    print("\nAgente:", perguntar(pergunta), "\n")
+if __name__ == "__main__":
+    print("Agente de Mercado 📈 (digite 'sair' para encerrar)\n")
+    while True:
+        pergunta = input("Você: ")
+        if pergunta.lower() == "sair":
+            break
+        print("\nAgente:", perguntar(pergunta), "\n")
