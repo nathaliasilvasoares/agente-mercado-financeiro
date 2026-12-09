@@ -140,7 +140,9 @@
       desenharLista();
 
       adicionarMensagem(pergunta, "usuario");
-      const carregando = adicionarMensagem("Buscando dados...", "agente");
+            const carregando = adicionarMensagem("", "agente");
+      carregando.classList.add("digitando");
+      carregando.innerHTML = "<span></span><span></span><span></span>";
 
       try {
         const resposta = await fetch(API + "/perguntar", {
@@ -149,6 +151,7 @@
           body: JSON.stringify({ texto: pergunta }),
         });
         const dados = await resposta.json();
+            carregando.classList.remove("digitando");
         carregando.innerHTML = marked.parse(dados.resposta);
         conversa.mensagens.push({ quem: "agente", texto: dados.resposta });
         salvarConversas();

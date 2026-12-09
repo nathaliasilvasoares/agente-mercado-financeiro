@@ -403,6 +403,29 @@ body.pagina-ia {
 .mensagem.agente ul,
 .mensagem.agente ol { padding-left: 20px; }
 
+/* Mensagens surgindo */
+.mensagem { animation: surgir 0.3s ease-out; }
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Pontinhos de "digitando" */
+.mensagem.digitando { display: flex; gap: 6px; padding: 18px 20px; }
+.mensagem.digitando span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dourado);
+  animation: pular 1.2s infinite ease-in-out;
+}
+.mensagem.digitando span:nth-child(2) { animation-delay: 0.15s; }
+.mensagem.digitando span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes pular {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-6px); opacity: 1; }
+}
+
 /* Campo de digitar */
 #formulario { display: flex; gap: 10px; width: min(800px, 90%); margin: 0 auto 24px; }
 #formulario input {
