@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Use a IA · Aurum</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
-<body>
+<body class="pagina-ia">
 
+  <!-- MENU -->
   <header class="menu">
     <a href="index.html" class="logo"><span>Au</span>rum</a>
     <nav>
@@ -21,30 +21,70 @@
     </nav>
   </header>
 
-  <section class="chat">
-    <h2>Pergunte à IA</h2>
-    <p class="subtitulo">Tire suas dúvidas sobre ações, investimentos e o mercado.
-       A IA busca dados reais e explica de forma simples.</p>
+  <div class="chat-app">
 
-    <div class="sugestoes">
-      <button class="sugestao">O que é CDI?</button>
-      <button class="sugestao">Como a Petrobras foi esse mês?</button>
-      <button class="sugestao">Compare Itaú e Bradesco</button>
-    </div>
+    <!-- BARRA LATERAL -->
+    <aside class="barra-lateral">
+      <button id="nova-conversa" class="nova-conversa">+ Nova conversa</button>
+      <span class="barra-titulo">Histórico</span>
+      <ul id="lista-conversas" class="lista-conversas"></ul>
+    </aside>
 
-    <div id="mensagens" class="mensagens"></div>
-    <form id="formulario">
-      <input id="pergunta" type="text" placeholder="Digite sua pergunta..." autocomplete="off">
-      <button type="submit">Enviar</button>
-    </form>
-  </section>
+    <!-- ÁREA DO CHAT -->
+    <main class="chat-principal">
+      <div id="mensagens" class="mensagens">
+        <div id="boas-vindas" class="boas-vindas">
+          <h2>Pergunte à IA</h2>
+          <p class="subtitulo">Tire suas dúvidas sobre ações, investimentos e o mercado.
+             A IA busca dados reais e explica de forma simples.</p>
+          <div class="sugestoes">
+            <button class="sugestao">O que é CDI?</button>
+            <button class="sugestao">Como a Petrobras foi esse mês?</button>
+            <button class="sugestao">Compare Itaú e Bradesco</button>
+          </div>
+        </div>
+      </div>
+
+      <form id="formulario">
+        <input id="pergunta" type="text" placeholder="Digite sua pergunta..." autocomplete="off">
+        <button type="submit">Enviar</button>
+      </form>
+    </main>
+
+  </div>
 
   <script>
     const API = "http://127.0.0.1:8000";
+    const CHAVE = "aurum-conversas";
+
     const formulario = document.getElementById("formulario");
     const campo = document.getElementById("pergunta");
     const mensagens = document.getElementById("mensagens");
+    const boasVindas = document.getElementById("boas-vindas");
+    const listaConversas = document.getElementById("lista-conversas");
+    const botaoNova = document.getElementById("nova-conversa");
 
+    let conversas = carregarConversas();
+    let atualId = null;
+
+    // ===== GUARDAR E LER DO NAVEGADOR =====
+    function carregarConversas() {
+      try {
+        return JSON.parse(localStorage.getItem(CHAVE)) || [];
+      } catch (erro) {
+        return [];
+      }
+    }
+
+    function salvarConversas() {
+      try {
+        localStorage.setItem(CHAVE, JSON.stringify(conversas));
+      } catch (erro) {
+        // se o navegador bloquear, o chat continua funcionando sem salvar
+      }
+    }
+
+    // ===== MOSTRAR NA TELA =====
     function adicionarMensagem(texto, quem) {
       const div = document.createElement("div");
       div.className = "mensagem " + quem;
@@ -58,7 +98,47 @@
       return div;
     }
 
+    function mostrarConversa() {
+      mensagens.innerHTML = "";
+      const conversa = conversas.find((c) => c.id === atualId);
+      if (!conversa) {
+        mensagens.appendChild(boasVindas);
+        return;
+      }
+      conversa.mensagens.forEach((m) => adicionarMensagem(m.texto, m.quem));
+    }
+
+    function desenharLista() {
+      listaConversas.innerHTML = "";
+      conversas.forEach((conversa) => {
+        const item = document.createElement("li");
+        item.textContent = conversa.titulo;
+        if (conversa.id === atualId) item.classList.add("ativa");
+        item.addEventListener("click", () => {
+          atualId = conversa.id;
+          mostrarConversa();
+          desenharLista();
+        });
+        listaConversas.appendChild(item);
+      });
+    }
+
+    // ===== ENVIAR PERGUNTA =====
     async function enviarPergunta(pergunta) {
+      let conversa = conversas.find((c) => c.id === atualId);
+
+      // primeira pergunta: cria uma conversa nova
+      if (!conversa) {
+        conversa = { id: Date.now(), titulo: pergunta.slice(0, 40), mensagens: [] };
+        conversas.unshift(conversa);
+        atualId = conversa.id;
+        mensagens.innerHTML = "";
+      }
+
+      conversa.mensagens.push({ quem: "usuario", texto: pergunta });
+      salvarConversas();
+      desenharLista();
+
       adicionarMensagem(pergunta, "usuario");
       const carregando = adicionarMensagem("Buscando dados...", "agente");
 
@@ -70,11 +150,14 @@
         });
         const dados = await resposta.json();
         carregando.innerHTML = marked.parse(dados.resposta);
+        conversa.mensagens.push({ quem: "agente", texto: dados.resposta });
+        salvarConversas();
       } catch (erro) {
         carregando.textContent = "Não consegui falar com a IA. A API está rodando?";
       }
     }
 
+    // ===== BOTÕES =====
     formulario.addEventListener("submit", (evento) => {
       evento.preventDefault();
       const pergunta = campo.value.trim();
@@ -86,6 +169,17 @@
     document.querySelectorAll(".sugestao").forEach((botao) => {
       botao.addEventListener("click", () => enviarPergunta(botao.textContent));
     });
+
+    botaoNova.addEventListener("click", () => {
+      atualId = null;
+      mostrarConversa();
+      desenharLista();
+      campo.focus();
+    });
+
+    // ===== AO ABRIR A PÁGINA =====
+    desenharLista();
+    mostrarConversa();
   </script>
 
 </body>

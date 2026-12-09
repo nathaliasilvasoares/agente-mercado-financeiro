@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Aurum · Todo ouro começa com conhecimento</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+  <!-- MENU -->
   <header class="menu">
     <a href="index.html" class="logo"><span>Au</span>rum</a>
     <nav>
@@ -20,26 +20,75 @@
     </nav>
   </header>
 
-    <div class="faixa">
+  <!-- FAIXA DE COTAÇÕES -->
+  <div class="faixa">
     <div id="faixa-conteudo" class="faixa-conteudo"></div>
   </div>
 
-     <section class="hero">
+  <!-- TOPO -->
+  <section class="hero">
     <div class="hero-texto">
+      <span class="hero-rotulo">Para quem nunca investiu</span>
       <h1>Todo ouro começa com <span>conhecimento</span></h1>
-      <p>O mercado financeiro explicado de um jeito simples, com dados reais e a ajuda da IA.</p>
-      <a href="ia.html" class="botao">Começar agora</a>
+      <p>Aprenda do zero como o dinheiro funciona, sem palavras difíceis.
+         Em poucos minutos, você entende o que é inflação, CDI e ações.</p>
+      <div class="hero-botoes">
+        <a href="aprenda.html" class="botao">Começar a trilha</a>
+        <a href="ia.html" class="botao-secundario">Perguntar pra IA</a>
+      </div>
     </div>
     <div id="indicadores" class="indicadores"></div>
   </section>
 
-    <section class="resumo">
+  <!-- TRILHA -->
+  <section class="trilha">
+    <div class="secao-topo">
+      <h2>Sua trilha</h2>
+      <span class="trilha-info">6 passos · cerca de 3 minutos cada</span>
+    </div>
+    <div class="passos">
+      <a href="aprenda.html#passo-1" class="passo">
+        <span class="passo-numero">1</span>
+        <h3>Por que guardar dinheiro?</h3>
+        <p>Ter uma reserva te protege dos imprevistos da vida.</p>
+      </a>
+      <a href="aprenda.html#passo-2" class="passo">
+        <span class="passo-numero">2</span>
+        <h3>Inflação: o dinheiro que encolhe</h3>
+        <p>Por que R$ 100 hoje compram menos do que ano passado.</p>
+      </a>
+      <a href="aprenda.html#passo-3" class="passo">
+        <span class="passo-numero">3</span>
+        <h3>Poupança e CDI</h3>
+        <p>Onde o dinheiro rende, e como saber se rendeu bem.</p>
+      </a>
+      <a href="aprenda.html#passo-4" class="passo">
+        <span class="passo-numero">4</span>
+        <h3>Renda fixa</h3>
+        <p>Emprestar seu dinheiro e receber juros por isso.</p>
+      </a>
+      <a href="aprenda.html#passo-5" class="passo">
+        <span class="passo-numero">5</span>
+        <h3>Ações</h3>
+        <p>Como virar sócio de uma empresa, e por que o preço sobe e desce.</p>
+      </a>
+      <a href="aprenda.html#passo-6" class="passo">
+        <span class="passo-numero">6</span>
+        <h3>Cuidado com golpes</h3>
+        <p>Como reconhecer promessas boas demais para ser verdade.</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- RESUMO DO DIA -->
+  <section class="resumo">
     <div class="resumo-caixa">
       <span class="resumo-rotulo">Resumo do dia · escrito pela IA</span>
       <p id="resumo-texto" class="resumo-texto">Preparando o resumo de hoje...</p>
     </div>
   </section>
 
+  <!-- AÇÕES -->
   <section class="destaques">
     <h2>Ações em destaque</h2>
     <p class="subtitulo">Variação de hoje em relação ao último fechamento.</p>
@@ -48,6 +97,7 @@
     </div>
   </section>
 
+  <!-- NOTÍCIAS -->
   <section class="noticias-inicio">
     <div class="secao-topo">
       <h2>Últimas do mercado</h2>
@@ -58,11 +108,18 @@
     </div>
   </section>
 
-  <section class="sobre">
-    <h2>Sobre o projeto</h2>
-    <p>Um agente de IA que busca dados da bolsa, do Banco Central e de notícias para explicar
-       o mercado financeiro. Projeto informativo: não faz recomendação de investimento.</p>
-  </section>
+  <!-- RODAPÉ -->
+  <footer class="rodape">
+    <div class="rodape-marca">
+      <span class="logo"><span>Au</span>rum</span>
+      <p>Projeto informativo. Não é recomendação de investimento.</p>
+    </div>
+    <div class="rodape-links">
+      <span>Feito por Nathalia Silva</span>
+      <a href="https://github.com/nathaliasilvasoares/agente-mercado-financeiro" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/nathaliasilvasoares" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </footer>
 
   <script>
     const API = "http://127.0.0.1:8000";
@@ -71,6 +128,7 @@
       return numero.toFixed(2).replace(".", ",");
     }
 
+    // ===== FAIXA =====
     function montarFaixa(acoes) {
       let itens = "";
       acoes.filter((acao) => !acao.erro).forEach((acao) => {
@@ -88,9 +146,9 @@
       document.getElementById("faixa-conteudo").innerHTML = bloco + bloco;
     }
 
+    // ===== CARDS DAS AÇÕES =====
     async function carregarDestaques() {
       const container = document.getElementById("cards");
-
       try {
         const resposta = await fetch(API + "/destaques");
         const acoes = await resposta.json();
@@ -117,17 +175,16 @@
               <p class="card-nome">${acao.nome}</p>
               <p class="card-preco">R$ ${formatar(acao.preco_atual)}</p>`;
           }
-
           container.appendChild(card);
         });
-                montarFaixa(acoes);
+
+        montarFaixa(acoes);
       } catch (erro) {
         container.innerHTML = '<p class="carregando">Não consegui carregar as cotações. A API está rodando?</p>';
       }
     }
 
-    carregarDestaques();
-    
+    // ===== NOTÍCIAS =====
     function formatarData(texto) {
       const data = new Date(texto);
       return data.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }) +
@@ -168,9 +225,8 @@
       }
     }
 
-    carregarNoticias(4);
-
-        async function carregarIndicadores() {
+    // ===== INDICADORES =====
+    async function carregarIndicadores() {
       const caixa = document.getElementById("indicadores");
       try {
         const resposta = await fetch(API + "/indicadores");
@@ -225,9 +281,7 @@
       }
     }
 
-    carregarIndicadores();
-    
-    
+    // ===== RESUMO DO DIA =====
     async function carregarResumo() {
       const texto = document.getElementById("resumo-texto");
       try {
@@ -239,6 +293,10 @@
       }
     }
 
+    // ===== CARREGA TUDO =====
+    carregarIndicadores();
+    carregarDestaques();
+    carregarNoticias(4);
     carregarResumo();
   </script>
 
