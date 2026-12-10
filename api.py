@@ -5,6 +5,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from agente import perguntar, gerar_resumo_do_dia
 from mercado import buscar_variacao_dia, buscar_noticias_mercado, buscar_indicadores, buscar_historico
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 
 app = FastAPI(title="Aurum API")
 
@@ -75,7 +77,7 @@ class Pergunta(BaseModel):
     historico: List[Mensagem] = []
 
 
-@app.get("/")
+@app.get("/status")
 def inicio():
     return {"status": "Aurum API funcionando"}
 
@@ -110,3 +112,10 @@ def resumo():
 def historico(ticker: str, periodo: str = "1mo"):
     chave = f"historico-{ticker.upper()}-{periodo}"
     return com_cache(chave, 600, lambda: buscar_historico(ticker, periodo))
+
+
+
+# ===== SITE =====
+# Fica por último: as rotas da API acima têm prioridade
+PASTA_SITE = Path(__file__).parent / "site"
+app.mount("/", StaticFiles(directory=PASTA_SITE, html=True), name="site")
