@@ -6,11 +6,18 @@ O Aurum mostra cotações, notícias e comparações com CDI e inflação, sempr
 em linguagem simples o que cada número significa. Ele é **informativo**: não recomenda
 investimentos.
 
+## Como ele é
+
+![Página inicial do Aurum](prints/inicio.png)
+
+![Chat com IA do Aurum](prints/chat.png)
+
 ## O que ele faz
 - Busca o preço de ações e mostra a variação
 - Compara o rendimento com CDI e inflação (IPCA)
 - Junta notícias do mercado com o preço das ações
 - Responde dúvidas no chat, como "o que é CDI?" ou "essa alta é boa ou ruim?"
+- Lembra da conversa e guarda o histórico de chats, como o ChatGPT
 
 ## Tecnologias
 - **Python**: lógica do agente e funções de mercado

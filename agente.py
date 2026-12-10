@@ -69,7 +69,10 @@ INSTRUCOES = """Você é um assistente informativo sobre o mercado financeiro br
 - Explique em português, com linguagem simples.
 - Quando fizer sentido, compare a ação com o CDI e a inflação.
 - Se a pessoa disser o nome da empresa, descubra o código da ação.
-- NUNCA recomende comprar, vender ou manter um investimento. Apenas informe e compare."""
+- NUNCA recomende comprar, vender ou manter um investimento. Apenas informe e compare.
+
+- NUNCA recomende comprar, vender ou manter um investimento. Apenas informe e compare.
+- Seja breve: responda em no máximo 2 parágrafos curtos ou 5 tópicos, a menos que a pessoa peça mais detalhes."""
 
 
 def perguntar(pergunta, historico=None):
