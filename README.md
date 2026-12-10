@@ -1,6 +1,9 @@
 # Aurum 🪙
 
 Agente de IA que explica o mercado financeiro para quem nunca investiu.
+🔗 **Acesse o site:** https://aurum-uq4q.onrender.com/
+
+> O site está no plano gratuito do Render: o primeiro acesso pode levar cerca de 50 segundos para carregar.
 
 O Aurum mostra cotações, notícias e comparações com CDI e inflação, sempre explicando
 em linguagem simples o que cada número significa. Ele é **informativo**: não recomenda
