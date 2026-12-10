@@ -1,4 +1,5 @@
 import time
+from typing import List, Literal
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -62,8 +63,16 @@ def calcular_resumo():
 
 
 # ===== ROTAS =====
+class Mensagem(BaseModel):
+    # Só aceita "user" ou "assistant": ninguém consegue mandar "system"
+    # e trocar as instruções da IA (proteção contra prompt injection)
+    role: Literal["user", "assistant"]
+    content: str
+
+
 class Pergunta(BaseModel):
     texto: str
+    historico: List[Mensagem] = []
 
 
 @app.get("/")
@@ -73,7 +82,8 @@ def inicio():
 
 @app.post("/perguntar")
 def fazer_pergunta(pergunta: Pergunta):
-    return {"resposta": perguntar(pergunta.texto)}
+    historico = [m.model_dump() for m in pergunta.historico]
+    return {"resposta": perguntar(pergunta.texto, historico)}
 
 
 @app.get("/destaques")

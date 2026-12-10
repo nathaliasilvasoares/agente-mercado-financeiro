@@ -72,11 +72,14 @@ INSTRUCOES = """Você é um assistente informativo sobre o mercado financeiro br
 - NUNCA recomende comprar, vender ou manter um investimento. Apenas informe e compare."""
 
 
-def perguntar(pergunta):
-    mensagens = [
-        {"role": "system", "content": INSTRUCOES},
-        {"role": "user", "content": pergunta},
-    ]
+def perguntar(pergunta, historico=None):
+    mensagens = [{"role": "system", "content": INSTRUCOES}]
+
+    # Coloca as últimas mensagens da conversa, para a IA ter contexto
+    for item in (historico or [])[-10:]:
+        mensagens.append({"role": item["role"], "content": item["content"]})
+
+    mensagens.append({"role": "user", "content": pergunta})
 
     for _ in range(5):
         resposta = cliente.chat.completions.create(

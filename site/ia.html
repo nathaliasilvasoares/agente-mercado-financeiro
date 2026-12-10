@@ -135,6 +135,12 @@
         mensagens.innerHTML = "";
       }
 
+            // Monta o histórico ANTES de adicionar a pergunta nova
+      const historico = conversa.mensagens.map((m) => ({
+        role: m.quem === "usuario" ? "user" : "assistant",
+        content: m.texto,
+      }));
+      
       conversa.mensagens.push({ quem: "usuario", texto: pergunta });
       salvarConversas();
       desenharLista();
@@ -148,7 +154,7 @@
         const resposta = await fetch(API + "/perguntar", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ texto: pergunta }),
+           body: JSON.stringify({ texto: pergunta, historico: historico }),
         });
         const dados = await resposta.json();
             carregando.classList.remove("digitando");
