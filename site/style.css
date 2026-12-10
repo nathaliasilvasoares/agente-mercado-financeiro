@@ -193,7 +193,8 @@ h1, h2 { font-family: 'Cormorant', Georgia, serif; font-weight: 700; }
 .destaques,
 .noticias-inicio,
 .pagina-noticias,
-.pagina-acoes {
+.pagina-acoes,
+.pagina-aprenda {
   max-width: 1400px;
   margin: 0 auto;
   padding: 40px 5%;
@@ -372,6 +373,53 @@ button.card {
   width: 100%;
 }
 .card.selecionado { border-color: var(--dourado); box-shadow: 0 0 0 1px var(--dourado); }
+
+/* ===== PÁGINA APRENDA ===== */
+.pagina-aprenda { max-width: 860px; }
+.indice { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 40px; }
+.indice a {
+  border: 1px solid var(--borda);
+  color: var(--texto-suave);
+  padding: 6px 14px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: border-color 0.2s, color 0.2s;
+}
+.indice a:hover { border-color: var(--dourado); color: var(--dourado); }
+.licao {
+  background: var(--fundo-card);
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  padding: 32px;
+  margin-bottom: 24px;
+  scroll-margin-top: 100px;
+}
+.licao h3 {
+  font-family: 'Cormorant', Georgia, serif;
+  font-size: 2rem;
+  margin-bottom: 12px;
+}
+.licao p { margin-bottom: 12px; }
+.licao strong { color: var(--dourado); }
+.exemplo {
+  background: #16213A;
+  border-left: 3px solid var(--dourado);
+  border-radius: 0 12px 12px 0;
+  padding: 16px 20px;
+  margin: 20px 0 24px;
+}
+.exemplo p { margin: 4px 0 0; }
+.exemplo a { color: var(--dourado); }
+.exemplo-rotulo {
+  color: var(--dourado);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.licao .botao-secundario { display: inline-block; font-size: 0.9rem; padding: 10px 22px; }
+.aviso-aprenda { color: var(--texto-suave); font-size: 0.85rem; text-align: center; margin-top: 16px; }
 
 /* ===== PÁGINA USE A IA ===== */
 body.pagina-ia {
