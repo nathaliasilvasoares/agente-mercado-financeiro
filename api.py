@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from agente import perguntar, gerar_resumo_do_dia
-from mercado import buscar_variacao_dia, buscar_noticias_mercado, buscar_indicadores
+from mercado import buscar_variacao_dia, buscar_noticias_mercado, buscar_indicadores, buscar_historico
 
 app = FastAPI(title="Aurum API")
 
@@ -104,3 +104,9 @@ def noticias(quantidade: int = 10):
 @app.get("/resumo")
 def resumo():
     return {"resumo": com_cache("resumo", 1800, calcular_resumo)}
+
+
+@app.get("/historico/{ticker}")
+def historico(ticker: str, periodo: str = "1mo"):
+    chave = f"historico-{ticker.upper()}-{periodo}"
+    return com_cache(chave, 600, lambda: buscar_historico(ticker, periodo))

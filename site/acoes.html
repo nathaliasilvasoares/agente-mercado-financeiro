@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ações · Aurum</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- MENU -->
+  <header class="menu">
+    <a href="index.html" class="logo"><span>Au</span>rum</a>
+    <nav>
+      <a href="index.html">Início</a>
+      <a href="acoes.html" class="ativo">Ações</a>
+      <a href="noticias.html">Notícias</a>
+      <a href="aprenda.html">Aprenda</a>
+      <a href="ia.html" class="botao-ia">Use a IA</a>
+    </nav>
+  </header>
+
+  <section class="pagina-acoes">
+    <h2>Ações</h2>
+    <p class="subtitulo">Escolha uma ação para ver como o preço dela mudou ao longo do tempo.</p>
+
+    <!-- GRÁFICO -->
+    <div class="grafico-caixa">
+      <div class="grafico-topo">
+        <div>
+          <span id="grafico-ticker" class="grafico-ticker">PETR4</span>
+          <span id="grafico-nome" class="grafico-nome">Petrobras</span>
+        </div>
+        <div class="periodos">
+          <button class="periodo ativo" data-periodo="1mo">1 mês</button>
+          <button class="periodo" data-periodo="3mo">3 meses</button>
+          <button class="periodo" data-periodo="6mo">6 meses</button>
+          <button class="periodo" data-periodo="1y">1 ano</button>
+        </div>
+      </div>
+
+      <div class="grafico-area">
+        <canvas id="grafico"></canvas>
+      </div>
+
+      <p id="grafico-explicacao" class="grafico-explicacao">Carregando gráfico...</p>
+    </div>
+
+    <!-- CARDS -->
+        <h3 class="titulo-cards">Escolha uma ação <span class="grafico-nome">· variação de hoje</span></h3>
+    <div id="cards" class="cards">
+      <p class="carregando">Carregando cotações...</p>
+    </div>
+  </section>
+
+  <!-- RODAPÉ -->
+  <footer class="rodape">
+    <div class="rodape-marca">
+      <span class="logo"><span>Au</span>rum</span>
+      <p>Projeto informativo. Não é recomendação de investimento.</p>
+    </div>
+    <div class="rodape-links">
+      <span>Feito por Nathalia Silva</span>
+      <a href="https://github.com/nathaliasilvasoares/agente-mercado-financeiro" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/nathaliasilvasoares" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </footer>
+
+  <script>
+    const API = "http://127.0.0.1:8000";
+
+    const NOMES_PERIODO = { "1mo": "1 mês", "3mo": "3 meses", "6mo": "6 meses", "1y": "1 ano" };
+
+    // O que está escolhido agora
+    let tickerAtual = "PETR4";
+    let nomeAtual = "Petrobras";
+    let periodoAtual = "1mo";
+    let grafico = null;
+
+    function formatar(numero) {
+      return numero.toFixed(2).replace(".", ",");
+    }
+
+    function formatarDataCurta(texto) {
+      const [ano, mes, dia] = texto.split("-");
+      return `${dia}/${mes}`;
+    }
+
+    // ===== CARDS =====
+    async function carregarCards() {
+      const container = document.getElementById("cards");
+      try {
+        const resposta = await fetch(API + "/destaques");
+        const acoes = await resposta.json();
+        container.innerHTML = "";
+
+        acoes.forEach((acao) => {
+          const card = document.createElement("button");
+          card.className = "card";
+          if (acao.ticker === tickerAtual) card.classList.add("selecionado");
+
+          if (acao.erro) {
+            card.innerHTML = `
+              <span class="card-ticker">${acao.ticker}</span>
+              <p class="card-nome">${acao.nome}</p>
+              <p class="carregando">${acao.erro}</p>`;
+          } else {
+            const subiu = acao.variacao_dia_pct >= 0;
+            card.innerHTML = `
+              <div class="card-topo">
+                <span class="card-ticker">${acao.ticker}</span>
+                <span class="card-variacao ${subiu ? "alta" : "baixa"}">
+                  ${subiu ? "▲" : "▼"} ${formatar(Math.abs(acao.variacao_dia_pct))}%
+                </span>
+              </div>
+              <p class="card-nome">${acao.nome}</p>
+              <p class="card-preco">R$ ${formatar(acao.preco_atual)}</p>`;
+          }
+
+          card.addEventListener("click", () => {
+            tickerAtual = acao.ticker;
+            nomeAtual = acao.nome;
+            document.querySelectorAll(".card").forEach((c) => c.classList.remove("selecionado"));
+            card.classList.add("selecionado");
+            carregarGrafico();
+          });
+
+          container.appendChild(card);
+        });
+      } catch (erro) {
+        container.innerHTML = '<p class="carregando">Não consegui carregar as cotações. A API está rodando?</p>';
+      }
+    }
+
+    // ===== GRÁFICO =====
+    async function carregarGrafico() {
+      const explicacao = document.getElementById("grafico-explicacao");
+      document.getElementById("grafico-ticker").textContent = tickerAtual;
+      document.getElementById("grafico-nome").textContent = nomeAtual;
+      explicacao.textContent = "Carregando gráfico...";
+
+      try {
+        const resposta = await fetch(`${API}/historico/${tickerAtual}?periodo=${periodoAtual}`);
+        const dados = await resposta.json();
+
+        if (dados.erro) {
+          explicacao.textContent = dados.erro;
+          return;
+        }
+
+        const inicio = dados.precos[0];
+        const fim = dados.precos[dados.precos.length - 1];
+        const variacao = (fim - inicio) / inicio * 100;
+        const subiu = variacao >= 0;
+        const cor = subiu ? "#34D399" : "#F87171";
+
+        desenharGrafico(dados.datas.map(formatarDataCurta), dados.precos, cor);
+
+        // A frase que explica o gráfico para quem nunca investiu
+        explicacao.innerHTML = `
+          Em <strong>${NOMES_PERIODO[periodoAtual]}</strong>, a ação da ${nomeAtual} foi de
+          <strong>R$ ${formatar(inicio)}</strong> para <strong>R$ ${formatar(fim)}</strong>:
+          uma <strong class="${subiu ? "alta" : "baixa"}">${subiu ? "alta" : "queda"} de ${formatar(Math.abs(variacao))}%</strong>.
+                    <br>Na prática: quem tinha <strong>R$ 100</strong> nessa ação no começo do período teria <strong>R$ ${formatar(100 * fim / inicio)}</strong> no final.
+          <span class="lembrete">Como ler: cada ponto da linha é o preço da ação no fim de um dia. Linha subindo = preço subindo.</span>
+          <span class="lembrete">Lembre: o que aconteceu no passado não garante o que vai acontecer no futuro.</span>`;
+      } catch (erro) {
+        explicacao.textContent = "Não consegui carregar o gráfico. A API está rodando?";
+      }
+    }
+
+    function desenharGrafico(datas, precos, cor) {
+      // Se já existe um gráfico, apaga antes de desenhar o novo
+      if (grafico) grafico.destroy();
+
+      grafico = new Chart(document.getElementById("grafico"), {
+        type: "line",
+        data: {
+          labels: datas,
+          datasets: [{
+            data: precos,
+            borderColor: cor,
+            backgroundColor: cor + "22",
+            fill: true,
+            tension: 0.3,
+            pointRadius: 0,
+            pointHoverRadius: 5,
+            borderWidth: 2,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: { label: (item) => "R$ " + formatar(item.parsed.y) },
+            },
+          },
+          scales: {
+            x: {
+              ticks: { color: "#94A0B8", maxTicksLimit: 6 },
+              grid: { display: false },
+            },
+            y: {
+              ticks: { color: "#94A0B8", callback: (valor) => "R$ " + formatar(valor) },
+              grid: { color: "#1F2A42" },
+            },
+          },
+        },
+      });
+    }
+
+    // ===== BOTÕES DE PERÍODO =====
+    document.querySelectorAll(".periodo").forEach((botao) => {
+      botao.addEventListener("click", () => {
+        periodoAtual = botao.dataset.periodo;
+        document.querySelectorAll(".periodo").forEach((b) => b.classList.remove("ativo"));
+        botao.classList.add("ativo");
+        carregarGrafico();
+      });
+    });
+
+    // ===== AO ABRIR A PÁGINA =====
+    carregarCards();
+    carregarGrafico();
+  </script>
+
+</body>
+</html>

@@ -116,6 +116,28 @@ def buscar_indicadores():
         "cdi": buscar_cdi(),
         "inflacao": buscar_inflacao(),
     }
+
+    PERIODOS_VALIDOS = {"1mo", "3mo", "6mo", "1y"}
+
+
+def buscar_historico(ticker, periodo="1mo"):
+    ticker = ticker.strip().upper().replace(".SA", "")
+    PERIODOS_VALIDOS = {"1mo", "3mo", "6mo", "1y"}
+
+
+def buscar_historico(ticker, periodo="1mo"):
+
+    historico = yf.Ticker(ticker + ".SA").history(period=periodo)
+    if historico.empty:
+        return {"ticker": ticker, "erro": f"Não encontrei dados para {ticker}."}
+
+    return {
+        "ticker": ticker,
+        "periodo": periodo,
+        "datas": [d.strftime("%Y-%m-%d") for d in historico.index],
+        "precos": [round(float(p), 2) for p in historico["Close"]],
+    }
+
 if __name__ == "__main__":
     print(buscar_preco_acao("VALE3"))
     print(buscar_cdi())
