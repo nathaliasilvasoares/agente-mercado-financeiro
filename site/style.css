@@ -191,7 +191,8 @@ h1, h2 { font-family: 'Cormorant', Georgia, serif; font-weight: 700; }
 .trilha,
 .resumo,
 .destaques,
-.noticias-inicio {
+.noticias-inicio,
+.pagina-noticias {
   max-width: 1400px;
   margin: 0 auto;
   padding: 40px 5%;
@@ -294,6 +295,31 @@ section h2::after {
 .card-variacao.baixa { color: var(--vermelho); background: rgba(248, 113, 113, 0.12); }
 .card-nome { color: var(--texto-suave); font-size: 0.9rem; margin-top: 6px; }
 .card-preco { font-size: 1.6rem; font-weight: 800; margin-top: 10px; }
+
+/* ===== NOTÍCIAS ===== */
+.lista-noticias { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.noticia {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--fundo-card);
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  padding: 20px;
+  text-decoration: none;
+  color: var(--texto);
+  transition: border-color 0.2s, transform 0.2s;
+}
+.noticia:hover { border-color: var(--dourado); transform: translateY(-4px); }
+.noticia h3 { font-size: 1rem; line-height: 1.4; flex: 1; }
+.noticia-fonte {
+  color: var(--dourado);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.noticia-data { color: var(--texto-suave); font-size: 0.8rem; }
 
 /* ===== PÁGINA USE A IA ===== */
 body.pagina-ia {

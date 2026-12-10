@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notícias · Aurum</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- MENU -->
+  <header class="menu">
+    <a href="index.html" class="logo"><span>Au</span>rum</a>
+    <nav>
+      <a href="index.html">Início</a>
+      <a href="acoes.html">Ações</a>
+      <a href="noticias.html" class="ativo">Notícias</a>
+      <a href="aprenda.html">Aprenda</a>
+      <a href="ia.html" class="botao-ia">Use a IA</a>
+    </nav>
+  </header>
+
+  <!-- NOTÍCIAS -->
+  <section class="pagina-noticias">
+    <h2>Notícias do mercado</h2>
+    <p class="subtitulo">As manchetes mais recentes sobre economia e investimentos.
+       Clique em uma notícia para ler no site original.</p>
+
+    <div id="lista-noticias" class="lista-noticias">
+      <p class="carregando">Carregando notícias...</p>
+    </div>
+  </section>
+
+  <!-- RODAPÉ -->
+  <footer class="rodape">
+    <div class="rodape-marca">
+      <span class="logo"><span>Au</span>rum</span>
+      <p>Projeto informativo. Não é recomendação de investimento.</p>
+    </div>
+    <div class="rodape-links">
+      <span>Feito por Nathalia Silva</span>
+      <a href="https://github.com/nathaliasilvasoares/agente-mercado-financeiro" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/nathaliasilvasoares" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </footer>
+
+  <script>
+    const API = "http://127.0.0.1:8000";
+
+    function formatarData(texto) {
+      const data = new Date(texto);
+      return data.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }) +
+        " · " + data.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    // Monta o card de uma notícia (mesma ideia da página inicial)
+    function criarNoticia(noticia) {
+      const link = document.createElement("a");
+      link.className = "noticia";
+      link.href = noticia.link;
+      link.target = "_blank";
+      link.rel = "noopener";
+
+      const fonte = document.createElement("span");
+      fonte.className = "noticia-fonte";
+      fonte.textContent = noticia.fonte;
+
+      const titulo = document.createElement("h3");
+      titulo.textContent = noticia.titulo;
+
+      const data = document.createElement("span");
+      data.className = "noticia-data";
+      data.textContent = formatarData(noticia.data);
+
+      link.append(fonte, titulo, data);
+      return link;
+    }
+
+    async function carregarNoticias() {
+      const lista = document.getElementById("lista-noticias");
+      try {
+        const resposta = await fetch(API + "/noticias?quantidade=10");
+        const noticias = await resposta.json();
+        lista.innerHTML = "";
+        if (noticias.length === 0) {
+          lista.innerHTML = '<p class="carregando">Nenhuma notícia encontrada agora.</p>';
+          return;
+        }
+        noticias.forEach((noticia) => lista.appendChild(criarNoticia(noticia)));
+      } catch (erro) {
+        lista.innerHTML = '<p class="carregando">Não consegui carregar as notícias. A API está rodando?</p>';
+      }
+    }
+
+    carregarNoticias();
+  </script>
+
+</body>
+</html>
